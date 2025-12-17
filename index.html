@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recettes - Mon Livre de Cuisine</title>
+  <style>
+    :root{--accent:#ff6b6b;--muted:#6b7280;--bg:#fbfbfd;--card:#ffffff}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial; margin:0; background:linear-gradient(180deg,#fbfbfd 0%,#f7f8fa 100%);color:#111}
+    header{background:linear-gradient(90deg,#ffffffcc, #fff);backdrop-filter:blur(6px);position:sticky;top:0;z-index:50;border-bottom:1px solid #eee}
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:700}
+    .logo .dot{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#ffb86b);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    nav ul{display:flex;gap:12px;list-style:none;padding:0;margin:0}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px}
+    nav a:hover{background:#f1f5f9;color:#bf3a3a}
+
+    /* Top hero slider */
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:center;padding:28px 0}
+    .hero-main{padding:24px;background:linear-gradient(180deg,#fff,#fff);border-radius:14px;box-shadow:0 6px 20px rgba(15,23,42,0.06)}
+    .hero h1{margin:0 0 8px;font-size:28px}
+    .searchbar{display:flex;gap:8px;margin-top:14px}
+    .searchbar input{flex:1;padding:12px 14px;border-radius:10px;border:1px solid #e6e9ef}
+    .searchbar button{padding:12px 14px;border-radius:10px;border:none;background:var(--accent);color:white;cursor:pointer}
+    .categories{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid #eee;background:#fff;cursor:pointer}
+    .chip.active{background:linear-gradient(90deg,#fff0f0,#fff7f0);border-color:transparent;color:var(--accent)}
+
+    .slider{position:relative;border-radius:12px;overflow:hidden;height:220px}
+    .slide{position:absolute;inset:0;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:18px;color:white;font-weight:700;text-shadow:0 4px 12px rgba(0,0,0,0.35)}
+
+    /* Recipes grid */
+    .section{margin-top:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(12,12,20,0.04);transition:transform .18s,box-shadow .18s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 10px 26px rgba(12,12,20,0.08)}
+    .card-img{height:140px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:42px}
+    .card-body{padding:12px}
+    .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+    .title{font-weight:700;margin:8px 0}
+    .tag{padding:6px 8px;border-radius:8px;background:#fff8f8;color:var(--accent);font-weight:600;font-size:12px}
+
+    /* Modal */
+    .modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal{background:white;border-radius:12px;max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+    .close{background:#eee;border:none;padding:6px 8px;border-radius:8px}
+    .ingredients{display:flex;gap:10px;flex-wrap:wrap}
+    .ingredient{background:#f8fafc;padding:8px 10px;border-radius:10px;border:1px dashed #eef2ff}
+
+    /* rating & comments */
+    .stars{display:inline-flex;gap:6px;cursor:pointer}
+    .star{font-size:20px;opacity:.45}
+    .star.active{color:gold;opacity:1}
+    .comment{border-top:1px solid #f0f0f0;padding:12px 0}
+
+    /* form styles */
+    form{display:grid;gap:10px}
+    input[type=text],textarea,select{padding:10px;border-radius:8px;border:1px solid #e6e9ef}
+    .row{display:flex;gap:10px}
+    .btn{background:var(--accent);color:white;padding:10px 12px;border-radius:10px;border:none;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+
+    footer{margin-top:30px;padding:20px 0;color:var(--muted)}
+
+    /* responsive */
+    @media(max-width:880px){.hero{grid-template-columns:1fr;}.hero .slider{height:180px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo"><div class="dot">R</div><div>Recettes</div></div>
+      <nav>
+        <ul>
+          <li><a href="#home">Accueil</a></li>
+          <li><a href="#recipes">Recettes</a></li>
+          <li><a href="#add">Ajouter</a></li>
+          <li><a href="#about">À propos</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <div class="hero-main">
+        <h1>Bienvenue sur votre livre de recettes</h1>
+        <p class="muted">Cherchez, filtrez et partagez vos recettes préférées. Les données sont stockées localement (localStorage).</p>
+        <div class="searchbar">
+          <input id="search" placeholder="Rechercher par nom, ingrédient, catégorie..." />
+          <button id="clearSearch">Effacer</button>
+        </div>
+        <div class="categories" id="categoryList"></div>
+      </div>
+
+      <div class="slider" aria-hidden="false">
+        <div class="slide" id="slide0" style="background:linear-gradient(180deg,rgba(0,0,0,0.15),rgba(0,0,0,0.25)),url('') no-repeat center/cover; background-color:#ffd6d6">Tarte aux pommes</div>
+        <div class="slide" id="slide1" style="background:linear-gradient(180deg,rgba(0,0,0,0.15),rgba(0,0,0,0.25)),url('') no-repeat center/cover; background-color:#d6ffef;display:none">Pâtes au pesto</div>
+        <div class="slide" id="slide2" style="background:linear-gradient(180deg,rgba(0,0,0,0.15),rgba(0,0,0,0.25)),url('') no-repeat center/cover; background-color:#d6e0ff;display:none">Soupe réconfort</div>
+      </div>
+    </section>
+
+    <section id="recipes" class="section">
+      <h2>Recettes</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div class="muted" id="resultsCount"></div>
+        <div><select id="sort"> <option value="new">Les plus récents</option><option value="rating">Les mieux notés</option></select></div>
+      </div>
+
+      <div class="grid" id="recipesGrid"></div>
+    </section>
+
+    <section id="add" class="section">
+      <h2>Ajouter une recette</h2>
+      <form id="addForm">
+        <div class="row">
+          <input type="text" id="rName" placeholder="Nom de la recette" required />
+          <select id="rCategory"><option value="Entrée">Entrée</option><option value="Plat">Plat</option><option value="Dessert">Dessert</option><option value="Boisson">Boisson</option></select>
+        </div>
+        <input type="text" id="rTime" placeholder="Temps (ex: 30 min)" />
+        <input type="text" id="rServings" placeholder="Portions" />
+        <textarea id="rIngredients" placeholder="Ingrédients (séparés par des virgules)" rows="3"></textarea>
+        <textarea id="rSteps" placeholder="Étapes (séparées par des lignes)" rows="4"></textarea>
+        <div class="row">
+          <input type="file" id="rImage" accept="image/*" />
+          <div id="imgPreview" style="min-width:120px;height:60px;background:#f3f4f6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)">Pas d'image</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn" type="submit">Ajouter la recette</button>
+          <div id="addMsg" class="muted"></div>
+        </div>
+      </form>
+    </section>
+
+    <section id="about" class="section">
+      <h2>À propos</h2>
+      <p class="muted">Site créé pour le projet — consulter, rechercher, ajouter et partager des recettes. Conçu pour être responsive et facile à utiliser.</p>
+    </section>
+
+    <section id="contact" class="section">
+      <h2>Contact</h2>
+      <form id="contactForm">
+        <input type="text" id="cName" placeholder="Votre nom" required />
+        <input type="text" id="cEmail" placeholder="Email" required />
+        <input type="text" id="cSubject" placeholder="Sujet" />
+        <textarea id="cMessage" placeholder="Message" rows="4"></textarea>
+        <button class="btn" type="submit">Envoyer</button>
+        <div id="contactMsg" class="muted"></div>
+      </form>
+    </section>
+
+    <footer class="muted">© 2025 Livre de Recettes — Données stockées localement • Créé pour le projet.</footer>
+  </main>
+
+  <!-- Modal for recipe detail -->
+  <div class="modal-back" id="modalBack">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="modalTitle">Recette</h3>
+        <div><button class="close" id="closeModal">Fermer</button></div>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    /* --- Simple client-side recipe manager using localStorage --- */
+    const STORAGE_KEY = 'recettes_v1';
+
+    
+
+    function uid(){return 'r'+Math.random().toString(36).slice(2,9)}
+
+    function save(data){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}
+    function load(){const d=localStorage.getItem(STORAGE_KEY);return d?JSON.parse(d):null}
+    if(!load()){save(sample)}
+
+    let recipes = load();
+
+    // UI refs
+    const recipesGrid = document.getElementById('recipesGrid');
+    const search = document.getElementById('search');
+    const clearSearch = document.getElementById('clearSearch');
+    const categoryList = document.getElementById('categoryList');
+    const resultsCount = document.getElementById('resultsCount');
+    const sortSel = document.getElementById('sort');
+
+    // modal
+    const modalBack = document.getElementById('modalBack');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalContent = document.getElementById('modalContent');
+    const closeModal = document.getElementById('closeModal');
+
+    // add form
+    const addForm = document.getElementById('addForm');
+    const rImage = document.getElementById('rImage');
+    const imgPreview = document.getElementById('imgPreview');
+
+    // contact
+    const contactForm = document.getElementById('contactForm');
+
+    // slider
+    let slideIndex = 0; const slides = [document.getElementById('slide0'),document.getElementById('slide1'),document.getElementById('slide2')];
+    function rotateSlider(){slides.forEach((s,i)=>s.style.display=(i===slideIndex)?'flex':'none'); slideIndex=(slideIndex+1)%slides.length}
+    setInterval(rotateSlider,4200);
+
+    // categories
+    function getCategories(){const set=new Set(recipes.map(r=>r.category));return Array.from(set)}
+
+    function renderCategories(){const cats=getCategories();categoryList.innerHTML='';
+      const all = document.createElement('div'); all.className='chip active'; all.textContent='Tous'; all.onclick=()=>{document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));all.classList.add('active');filterAndRender()}; categoryList.appendChild(all);
+      cats.forEach(c=>{const el=document.createElement('div');el.className='chip';el.textContent=c;el.onclick=()=>{document.querySelectorAll('.chip').forEach(ch=>ch.classList.remove('active'));el.classList.add('active');filterAndRender()};categoryList.appendChild(el)})}
+
+    function createCard(r){
+      const card=document.createElement('div');card.className='card';
+      card.innerHTML=`
+        <div class="card-img">${r.img?'<img src="'+r.img+'" style="height:100%;width:100%;object-fit:cover">':'<div style="padding:14px">🍽️</div>'}</div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div class="title">${r.name}</div><div class="tag">${r.category}</div></div>
+          <div class="meta"><div>${r.time||''}</div><div>⭐ ${avg(r.rating)}</div></div>
+        </div>`;
+      card.onclick=()=>openModal(r.id);
+      return card;
+    }
+
+    function avg(v){return v?Number(v).toFixed(1):'–'}
+
+    function filterAndRender(){
+      const q = search.value.trim().toLowerCase();
+      const activeCat = document.querySelector('.chip.active')?.textContent || 'Tous';
+      let filtered = recipes.filter(r=>{
+        const matchQ = q==='' || r.name.toLowerCase().includes(q) || r.ingredients.join(',').toLowerCase().includes(q) || (r.category||'').toLowerCase().includes(q);
+        const matchCat = activeCat==='Tous' || r.category===activeCat;
+        return matchQ && matchCat;
+      });
+      // sort
+      const sort = sortSel.value;
+      if(sort==='rating') filtered.sort((a,b)=> (b.rating||0)-(a.rating||0));
+      else filtered.sort((a,b)=> (b._created||0)-(a._created||0));
+
+      resultsCount.textContent = `${filtered.length} recette(s)`;
+      recipesGrid.innerHTML='';
+      filtered.forEach(r=>recipesGrid.appendChild(createCard(r)));
+    }
+
+    // modal content + ratings + comments
+    function openModal(id){
+      const r = recipes.find(x=>x.id===id); if(!r) return;
+      modalTitle.textContent = r.name;
+      modalContent.innerHTML = '';
+      const top = document.createElement('div');
+      top.innerHTML = `
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+          <div style="min-width:260px;flex:1"><div style="height:180px;background:#f3f4f6;border-radius:8px;overflow:hidden">${r.img?'<img src="'+r.img+'" style="width:100%;height:100%;object-fit:cover">':'<div style="display:flex;align-items:center;justify-content:center;height:100%">🍲</div>'}</div></div>
+          <div style="flex:1 1 320px">
+            <div class="muted">${r.category} • ${r.time||''} • ${r.servings? r.servings+' pers.':''}</div>
+            <h4 style="margin:8px 0">Ingrédients</h4>
+            <div class="ingredients">${r.ingredients.map(i=>'<div class="ingredient">'+i.trim()+'</div>').join('')}</div>
+            <h4 style="margin:12px 0">Étapes</h4>
+            <div>${r.steps.map((s,idx)=>'<div style="margin-bottom:8px"><strong>Étape '+(idx+1)+':</strong> '+s+'</div>').join('')}</div>
+          </div>
+        </div>
+      `;
+      modalContent.appendChild(top);
+
+      // rating
+      const ratingBox = document.createElement('div'); ratingBox.style.marginTop='12px';
+      ratingBox.innerHTML = `<h4>Notation</h4><div>Note actuelle: <strong>${avg(r.rating)}</strong></div><div style="margin-top:8px">Votre note: <span id="rateStars" class="stars">${[1,2,3,4,5].map(n=>'<span class="star" data-n="'+n+'">☆</span>').join('')}</span></div></div>`;
+      modalContent.appendChild(ratingBox);
+
+      // comments
+      const commBox = document.createElement('div'); commBox.style.marginTop='12px';
+      commBox.innerHTML = `
+        <h4>Commentaires</h4>
+        <div id="commentsList">${(r.comments||[]).map(c=>'<div class="comment"><strong>'+escapeHtml(c.name)+'</strong> <span class="muted">('+c.date+')</span><div>'+escapeHtml(c.text)+'</div></div>').join('')}</div>
+        <div style="margin-top:10px">
+          <input id="cNameModal" placeholder="Votre nom" style="padding:8px;border-radius:8px;border:1px solid #eee;width:40%" />
+          <input id="cTextModal" placeholder="Votre commentaire" style="padding:8px;border-radius:8px;border:1px solid #eee;width:58%" />
+          <div style="margin-top:8px"><button class="btn" id="postComment">Publier</button></div>
+        </div>
+      `;
+      modalContent.appendChild(commBox);
+
+      // attach events
+      document.querySelectorAll('#rateStars .star').forEach(s=>{
+        s.onclick = ()=>{const n=Number(s.dataset.n); // save rating
+          r.rating = r.rating? ( (r.rating + n)/2 ): n; save(recipes); renderAll(); openModal(id);
+        }
+      });
+      document.getElementById('postComment').onclick = ()=>{
+        const name=document.getElementById('cNameModal').value.trim()||'Anonyme';
+        const text=document.getElementById('cTextModal').value.trim();
+        if(!text) return alert('Entrez un commentaire');
+        const now = new Date().toLocaleString();
+        r.comments = r.comments||[]; r.comments.unshift({name,text,date:now}); save(recipes); renderAll(); openModal(id);
+      }
+
+      modalBack.style.display='flex';
+    }
+
+    function escapeHtml(t){return t.replace(/[&<>\"]/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[s]))}
+
+    closeModal.onclick = ()=>{modalBack.style.display='none'}
+    modalBack.onclick = (e)=>{if(e.target===modalBack) modalBack.style.display='none'}
+
+    // add form
+    rImage.onchange = (e)=>{
+      const f=e.target.files[0]; if(!f) {imgPreview.textContent='Pas d\'image'; return}
+      const reader=new FileReader(); reader.onload=ev=>{imgPreview.innerHTML='<img src="'+ev.target.result+'" style="height:100%;width:100%;object-fit:cover;border-radius:6px">'}; reader.readAsDataURL(f);
+    }
+
+    addForm.onsubmit = (e)=>{
+      e.preventDefault();
+      const name=document.getElementById('rName').value.trim();
+      const category=document.getElementById('rCategory').value;
+      const time=document.getElementById('rTime').value.trim();
+      const servings=document.getElementById('rServings').value.trim();
+      const ingredients=document.getElementById('rIngredients').value.split(',').map(s=>s.trim()).filter(Boolean);
+      const steps=document.getElementById('rSteps').value.split('\n').map(s=>s.trim()).filter(Boolean);
+      const file = rImage.files[0];
+      if(!name || ingredients.length===0 || steps.length===0) {document.getElementById('addMsg').textContent='Remplissez au moins le nom, ingrédients et étapes.'; return}
+      const newR = {id:uid(),name,category,time,servings,ingredients,steps,comments:[],rating:0,_created:Date.now()};
+      if(file){const rd=new FileReader(); rd.onload=ev=>{newR.img=ev.target.result; recipes.unshift(newR); save(recipes); resetForm(); renderAll(); document.getElementById('addMsg').textContent='Recette ajoutée !'; setTimeout(()=>document.getElementById('addMsg').textContent='',2200)}; rd.readAsDataURL(file);}else{recipes.unshift(newR); save(recipes); resetForm(); renderAll(); document.getElementById('addMsg').textContent='Recette ajoutée !'; setTimeout(()=>document.getElementById('addMsg').textContent='',2200)}
+    }
+    function resetForm(){addForm.reset(); imgPreview.innerHTML='Pas d\'image';}
+
+    // contact
+    contactForm.onsubmit = (e)=>{e.preventDefault(); document.getElementById('contactMsg').textContent='Message envoyé (simulé). Merci !'; contactForm.reset(); setTimeout(()=>document.getElementById('contactMsg').textContent='',3000)}
+
+    // render all
+    function renderAll(){recipes = load(); renderCategories(); filterAndRender();}
+    renderAll();
+
+    // search handlers
+    search.oninput = ()=>filterAndRender(); clearSearch.onclick=()=>{search.value='';filterAndRender()}
+    sortSel.onchange = ()=>filterAndRender();
+
+    // utility: reset to samples via console: localStorage.removeItem('recettes_v1')
+    console.log('Site Recettes initialisé. Pour reset: localStorage.removeItem("'+STORAGE_KEY+'")');
+  </script>
+</body>
+</html>
